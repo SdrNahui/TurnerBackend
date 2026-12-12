@@ -55,12 +55,4 @@ public class AuthController {
         userRepository.save(user);
         return ResponseEntity.ok("Actualizado");
     }
-    @PostMapping("/reset")
-    public ResponseEntity<String> reset() {
-        User user = userRepository.findByUsername("Claudio")
-                .orElseThrow(() -> new RuntimeException("No encontrado"));
-        user.setPassword(passwordEncoder.encode("nueva123"));
-        userRepository.save(user);
-        return ResponseEntity.ok("Reseteado");
-    }
 }

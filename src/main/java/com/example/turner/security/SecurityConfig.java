@@ -36,7 +36,6 @@ public class SecurityConfig {
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/turner/auth/login").permitAll()
-                        .requestMatchers("/turner/auth/reset").permitAll()
                         .requestMatchers(HttpMethod.GET, "/turner/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/turner/appointments/report").permitAll()
                         .requestMatchers(HttpMethod.POST, "/turner/**").hasRole("ADMIN")
