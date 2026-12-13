@@ -50,8 +50,8 @@ public class AuthController {
             return ResponseEntity.status(401).body("Contraseña actual incorrecta");
         }
 
-        user.setUsername(request.getNewUsername().trim() != null && !request.getNewUsername().isBlank()
-                ? request.getNewUsername() : user.getUsername());
+        user.setUsername(request.getNewUsername() != null && !request.getNewUsername().isBlank()
+                ? request.getNewUsername().trim() : user.getUsername());
         user.setPassword(passwordEncoder.encode(request.getNewPassword()));
         userRepository.save(user);
         return ResponseEntity.ok("Actualizado");
