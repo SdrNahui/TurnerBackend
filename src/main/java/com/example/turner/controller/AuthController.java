@@ -3,6 +3,7 @@ package com.example.turner.controller;
 import com.example.turner.dto.ChangePasswordRequest;
 import com.example.turner.dto.LoginRequest;
 import com.example.turner.dto.LoginResponse;
+import com.example.turner.exception.InvalidCredentialsException;
 import com.example.turner.model.User;
 import com.example.turner.repository.UserRepository;
 import com.example.turner.security.JwtService;
@@ -28,13 +29,13 @@ public class AuthController {
 
     @PostMapping("/login")
     public ResponseEntity<LoginResponse> login(@RequestBody LoginRequest request){
-        User u1 = userRepository.findByUsername(request.getUsername().trim())
-                .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
-        if(!passwordEncoder.matches(request.getPassword().trim(), u1.getPassword())){
-            return ResponseEntity.status(401).build();
+        User user = userRepository.findByUsername(request.getUsername().trim())
+                .orElseThrow(InvalidCredentialsException::new);
+        if(!passwordEncoder.matches(request.getPassword().trim(), user.getPassword())) {
+            throw new InvalidCredentialsException();
         }
-        String token = jwtService.generateToken(u1.getUsername(), u1.getRole().name());
-        return ResponseEntity.ok(new LoginResponse(token, u1.getRole().name()));
+        String token = jwtService.generateToken(user.getUsername(), user.getRole().name());
+        return ResponseEntity.ok(new LoginResponse(token, user.getRole().name()));
     }
     @PutMapping("/change-password")
     public ResponseEntity<String> changePassword(@RequestBody ChangePasswordRequest request,
