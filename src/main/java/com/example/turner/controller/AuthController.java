@@ -12,6 +12,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
+import java.security.Principal;
 
 @RestController
 @RequestMapping("/turner/auth")
@@ -40,17 +41,12 @@ public class AuthController {
     }
     @PutMapping("/change-password")
     public ResponseEntity<String> changePassword(@Valid @RequestBody ChangePasswordRequest request,
-                                                 @RequestHeader("Authorization") String authHeader) {
-        String token = authHeader.substring(7);
-        String username = jwtService.extractUsername(token);
-
-        User user = userRepository.findByUsername(username)
-                .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+                                                 Principal principal) {
+        User user = userRepository.findByUsername(principal.getName()).orElseThrow(InvalidCredentialsException::new);
 
         if (!passwordEncoder.matches(request.currentPassword(), user.getPassword())) {
-            return ResponseEntity.status(401).body("Contraseña actual incorrecta");
+            throw new InvalidCredentialsException();
         }
-
         user.setUsername(request.newUsername() != null && !request.newUsername().isBlank()
                 ? request.newUsername().trim() : user.getUsername());
         user.setPassword(request.newPassword() != null && !request.newPassword().isBlank()
