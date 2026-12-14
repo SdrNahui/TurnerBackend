@@ -49,7 +49,7 @@ public class ClientService {
         if(request.getClientName() == null || request.getClientName().isBlank()){
             throw new IllegalArgumentException("El nombre no puede estar vacio");
         }
-        if(request.getLastName() == null || request.getClientName().isBlank()){
+        if(request.getLastName() == null || request.getLastName().isBlank()){
             throw new IllegalArgumentException("El apellido no puede estar vacio");
         }
         if(request.getPhoneNumber() == null || request.getPhoneNumber().isBlank()){
