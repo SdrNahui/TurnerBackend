@@ -39,7 +39,7 @@ public class AuthController {
         return ResponseEntity.ok(new LoginResponse(token, user.getRole().name()));
     }
     @PutMapping("/change-password")
-    public ResponseEntity<String> changePassword(@RequestBody ChangePasswordRequest request,
+    public ResponseEntity<String> changePassword(@Valid @RequestBody ChangePasswordRequest request,
                                                  @RequestHeader("Authorization") String authHeader) {
         String token = authHeader.substring(7);
         String username = jwtService.extractUsername(token);
@@ -47,14 +47,14 @@ public class AuthController {
         User user = userRepository.findByUsername(username)
                 .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
 
-        if (!passwordEncoder.matches(request.getCurrentPassword(), user.getPassword())) {
+        if (!passwordEncoder.matches(request.currentPassword(), user.getPassword())) {
             return ResponseEntity.status(401).body("Contraseña actual incorrecta");
         }
 
-        user.setUsername(request.getNewUsername() != null && !request.getNewUsername().isBlank()
-                ? request.getNewUsername().trim() : user.getUsername());
-        user.setPassword(request.getNewPassword() != null && !request.getNewPassword().isBlank()
-                ? passwordEncoder.encode(request.getNewPassword()) : user.getPassword());
+        user.setUsername(request.newUsername() != null && !request.newUsername().isBlank()
+                ? request.newUsername().trim() : user.getUsername());
+        user.setPassword(request.newPassword() != null && !request.newPassword().isBlank()
+                ? passwordEncoder.encode(request.newPassword()) : user.getPassword());
         userRepository.save(user);
         return ResponseEntity.ok("Actualizado");
     }

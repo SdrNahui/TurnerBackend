@@ -1,14 +1,10 @@
 package com.example.turner.dto;
 
-public class ChangePasswordRequest {
-    private String currentPassword;
-    private String newUsername;
-    private String newPassword;
+import jakarta.validation.constraints.NotBlank;
 
-    public String getCurrentPassword() { return currentPassword; }
-    public void setCurrentPassword(String currentPassword) { this.currentPassword = currentPassword; }
-    public String getNewUsername() { return newUsername; }
-    public void setNewUsername(String newUsername) { this.newUsername = newUsername; }
-    public String getNewPassword() { return newPassword; }
-    public void setNewPassword(String newPassword) { this.newPassword = newPassword; }
-}
+public record ChangePasswordRequest (
+        @NotBlank
+        String currentPassword,
+        String newUsername,
+        String newPassword
+    ){}
