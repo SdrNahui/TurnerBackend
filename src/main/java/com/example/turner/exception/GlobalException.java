@@ -4,6 +4,8 @@ import com.example.turner.dto.ErrorByMe;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.FieldError;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 
@@ -27,6 +29,13 @@ public class GlobalException {
     @ExceptionHandler(InvalidCredentialsException.class)
     public ResponseEntity<ErrorByMe> invalidCredentials(InvalidCredentialsException e) {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(new ErrorByMe(e.getMessage()));
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<ErrorByMe> argumentNotValid(MethodArgumentNotValidException e) {
+        FieldError firstError = e.getBindingResult().getFieldErrors().getFirst();
+        String message = firstError.getField() + ": " + firstError.getDefaultMessage();
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ErrorByMe(message));
     }
 
     @ExceptionHandler(Exception.class)

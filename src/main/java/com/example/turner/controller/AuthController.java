@@ -7,6 +7,7 @@ import com.example.turner.exception.InvalidCredentialsException;
 import com.example.turner.model.User;
 import com.example.turner.repository.UserRepository;
 import com.example.turner.security.JwtService;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
@@ -28,10 +29,10 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<LoginResponse> login(@RequestBody LoginRequest request){
-        User user = userRepository.findByUsername(request.getUsername().trim())
+    public ResponseEntity<LoginResponse> login(@Valid @RequestBody LoginRequest request){
+        User user = userRepository.findByUsername(request.username().trim())
                 .orElseThrow(InvalidCredentialsException::new);
-        if(!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
+        if(!passwordEncoder.matches(request.password(), user.getPassword())) {
             throw new InvalidCredentialsException();
         }
         String token = jwtService.generateToken(user.getUsername(), user.getRole().name());
