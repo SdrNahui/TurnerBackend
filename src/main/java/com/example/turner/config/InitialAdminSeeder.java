@@ -21,7 +21,7 @@ public class InitialAdminSeeder implements ApplicationRunner {
                               @Value("${INITIAL_ADMIN_PASSWORD:}") String initialAdminPassword) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
-        this.initialAdminUsername = initialAdminUsername;
+        this.initialAdminUsername = initialAdminUsername.trim();
         this.initialAdminPassword = initialAdminPassword;
     }
 

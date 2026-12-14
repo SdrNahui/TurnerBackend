@@ -31,7 +31,7 @@ public class AuthController {
     public ResponseEntity<LoginResponse> login(@RequestBody LoginRequest request){
         User user = userRepository.findByUsername(request.getUsername().trim())
                 .orElseThrow(InvalidCredentialsException::new);
-        if(!passwordEncoder.matches(request.getPassword().trim(), user.getPassword())) {
+        if(!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
             throw new InvalidCredentialsException();
         }
         String token = jwtService.generateToken(user.getUsername(), user.getRole().name());
@@ -46,7 +46,7 @@ public class AuthController {
         User user = userRepository.findByUsername(username)
                 .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
 
-        if (!passwordEncoder.matches(request.getCurrentPassword().trim(), user.getPassword())) {
+        if (!passwordEncoder.matches(request.getCurrentPassword(), user.getPassword())) {
             return ResponseEntity.status(401).body("Contraseña actual incorrecta");
         }
 
