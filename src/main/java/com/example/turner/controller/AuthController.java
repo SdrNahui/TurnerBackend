@@ -52,7 +52,8 @@ public class AuthController {
 
         user.setUsername(request.getNewUsername() != null && !request.getNewUsername().isBlank()
                 ? request.getNewUsername().trim() : user.getUsername());
-        user.setPassword(passwordEncoder.encode(request.getNewPassword()));
+        user.setPassword(request.getNewPassword() != null && !request.getNewPassword().isBlank()
+                ? passwordEncoder.encode(request.getNewPassword()) : user.getPassword());
         userRepository.save(user);
         return ResponseEntity.ok("Actualizado");
     }
