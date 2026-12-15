@@ -45,6 +45,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/turner/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/turner/appointments/report").permitAll()
                         .requestMatchers(HttpMethod.POST, "/turner/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/turner/auth/change-username")
+                        .hasAnyRole("ADMIN", "VIEWER")
                         .requestMatchers(HttpMethod.PUT, "/turner/auth/change-password")
                         .hasAnyRole("ADMIN", "VIEWER")
                         .requestMatchers(HttpMethod.PUT, "/turner/**").hasRole("ADMIN")

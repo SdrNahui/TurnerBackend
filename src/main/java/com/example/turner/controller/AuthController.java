@@ -1,9 +1,11 @@
 package com.example.turner.controller;
 
 import com.example.turner.dto.ChangePasswordRequest;
+import com.example.turner.dto.ChangeUsernameRequest;
 import com.example.turner.dto.LoginRequest;
 import com.example.turner.dto.LoginResponse;
 import com.example.turner.exception.InvalidCredentialsException;
+import com.example.turner.exception.UsernameAlreadyTakenException;
 import com.example.turner.model.User;
 import com.example.turner.repository.UserRepository;
 import com.example.turner.security.JwtService;
@@ -33,25 +35,48 @@ public class AuthController {
     public ResponseEntity<LoginResponse> login(@Valid @RequestBody LoginRequest request){
         User user = userRepository.findByUsername(request.username().trim())
                 .orElseThrow(InvalidCredentialsException::new);
-        if(!passwordEncoder.matches(request.password(), user.getPassword())) {
-            throw new InvalidCredentialsException();
-        }
-        String token = jwtService.generateToken(user.getUsername(), user.getRole().name());
-        return ResponseEntity.ok(new LoginResponse(token, user.getRole().name()));
+        verifyPassword(request.password(), user.getPassword());
+        return ResponseEntity.ok(buildLoginResponse(user));
     }
+
+    @PutMapping("/change-username")
+    public ResponseEntity<LoginResponse> changeUsername(@Valid @RequestBody ChangeUsernameRequest request,
+                                                 Principal principal) {
+        User user = findAuthenticatedUser(principal);
+        verifyPassword(request.currentPassword(), user.getPassword());
+        String newUsername = request.newUsername().trim();
+        if(!newUsername.equals(user.getUsername())){
+            if(userRepository.existsByUsername(newUsername)) {
+                throw new UsernameAlreadyTakenException(newUsername);
+            }
+            user.setUsername(newUsername);
+            userRepository.save(user);
+        }
+
+        return ResponseEntity.ok(buildLoginResponse(user));
+    }
+
     @PutMapping("/change-password")
     public ResponseEntity<String> changePassword(@Valid @RequestBody ChangePasswordRequest request,
                                                  Principal principal) {
-        User user = userRepository.findByUsername(principal.getName()).orElseThrow(InvalidCredentialsException::new);
-
-        if (!passwordEncoder.matches(request.currentPassword(), user.getPassword())) {
-            throw new InvalidCredentialsException();
-        }
-        user.setUsername(request.newUsername() != null && !request.newUsername().isBlank()
-                ? request.newUsername().trim() : user.getUsername());
-        user.setPassword(request.newPassword() != null && !request.newPassword().isBlank()
-                ? passwordEncoder.encode(request.newPassword()) : user.getPassword());
+        User user = findAuthenticatedUser(principal);
+        verifyPassword(request.currentPassword(), user.getPassword());
+        user.setPassword(passwordEncoder.encode(request.newPassword()));
         userRepository.save(user);
         return ResponseEntity.ok("Actualizado");
+    }
+
+    private User findAuthenticatedUser(Principal principal) {
+        return userRepository.findByUsername(principal.getName()).orElseThrow(InvalidCredentialsException::new);
+    }
+    private void verifyPassword(String requestCurrentPassword, String currentPassword) {
+        if(!passwordEncoder.matches(requestCurrentPassword, currentPassword)) {
+            throw new InvalidCredentialsException();
+        }
+    }
+
+    private LoginResponse buildLoginResponse(User user) {
+        String token = jwtService.generateToken(user.getUsername(), user.getRole().name());
+        return new LoginResponse(token, user.getRole().name());
     }
 }
