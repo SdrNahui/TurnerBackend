@@ -4,6 +4,7 @@ import com.example.turner.dto.ChangePasswordRequest;
 import com.example.turner.dto.ChangeUsernameRequest;
 import com.example.turner.dto.LoginRequest;
 import com.example.turner.dto.LoginResponse;
+import com.example.turner.exception.IncorrectCurrentPasswordException;
 import com.example.turner.exception.InvalidCredentialsException;
 import com.example.turner.exception.UsernameAlreadyTakenException;
 import com.example.turner.model.User;
@@ -35,7 +36,9 @@ public class AuthController {
     public ResponseEntity<LoginResponse> login(@Valid @RequestBody LoginRequest request){
         User user = userRepository.findByUsername(request.username().trim())
                 .orElseThrow(InvalidCredentialsException::new);
-        verifyPassword(request.password(), user.getPassword());
+        if(!passwordMatches(user, request.password())) {
+            throw new InvalidCredentialsException();
+        }
         return ResponseEntity.ok(buildLoginResponse(user));
     }
 
@@ -43,7 +46,7 @@ public class AuthController {
     public ResponseEntity<LoginResponse> changeUsername(@Valid @RequestBody ChangeUsernameRequest request,
                                                  Principal principal) {
         User user = findAuthenticatedUser(principal);
-        verifyPassword(request.currentPassword(), user.getPassword());
+        verifyCurrentPassword(user, request.currentPassword());
         String newUsername = request.newUsername().trim();
         if(!newUsername.equals(user.getUsername())){
             if(userRepository.existsByUsername(newUsername)) {
@@ -52,7 +55,6 @@ public class AuthController {
             user.setUsername(newUsername);
             userRepository.save(user);
         }
-
         return ResponseEntity.ok(buildLoginResponse(user));
     }
 
@@ -60,7 +62,7 @@ public class AuthController {
     public ResponseEntity<String> changePassword(@Valid @RequestBody ChangePasswordRequest request,
                                                  Principal principal) {
         User user = findAuthenticatedUser(principal);
-        verifyPassword(request.currentPassword(), user.getPassword());
+        verifyCurrentPassword(user, request.currentPassword());
         user.setPassword(passwordEncoder.encode(request.newPassword()));
         userRepository.save(user);
         return ResponseEntity.ok("Actualizado");
@@ -69,10 +71,15 @@ public class AuthController {
     private User findAuthenticatedUser(Principal principal) {
         return userRepository.findByUsername(principal.getName()).orElseThrow(InvalidCredentialsException::new);
     }
-    private void verifyPassword(String requestCurrentPassword, String currentPassword) {
-        if(!passwordEncoder.matches(requestCurrentPassword, currentPassword)) {
-            throw new InvalidCredentialsException();
+    
+    private void verifyCurrentPassword(User user, String rawPassword) {
+        if(!passwordMatches(user, rawPassword)) {
+            throw new IncorrectCurrentPasswordException();
         }
+    }
+
+    private boolean passwordMatches(User user, String rawPassword) {
+        return passwordEncoder.matches(rawPassword, user.getPassword());
     }
 
     private LoginResponse buildLoginResponse(User user) {

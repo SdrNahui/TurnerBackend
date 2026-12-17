@@ -43,6 +43,11 @@ public class GlobalException {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(new ErrorByMe(e.getMessage()));
     }
 
+    @ExceptionHandler(IncorrectCurrentPasswordException.class)
+    public ResponseEntity<ErrorByMe> incorrectCurrentPassword(IncorrectCurrentPasswordException e) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ErrorByMe(e.getMessage()));
+    }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorByMe>otherExceptions(Exception e) {
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new ErrorByMe("Error del sistema: " +
