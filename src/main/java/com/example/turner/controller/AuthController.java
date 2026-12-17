@@ -59,19 +59,19 @@ public class AuthController {
     }
 
     @PutMapping("/change-password")
-    public ResponseEntity<String> changePassword(@Valid @RequestBody ChangePasswordRequest request,
+    public ResponseEntity<LoginResponse> changePassword(@Valid @RequestBody ChangePasswordRequest request,
                                                  Principal principal) {
         User user = findAuthenticatedUser(principal);
         verifyCurrentPassword(user, request.currentPassword());
         user.setPassword(passwordEncoder.encode(request.newPassword()));
         userRepository.save(user);
-        return ResponseEntity.ok("Actualizado");
+        return ResponseEntity.ok(buildLoginResponse(user));
     }
 
     private User findAuthenticatedUser(Principal principal) {
         return userRepository.findByUsername(principal.getName()).orElseThrow(InvalidCredentialsException::new);
     }
-    
+
     private void verifyCurrentPassword(User user, String rawPassword) {
         if(!passwordMatches(user, rawPassword)) {
             throw new IncorrectCurrentPasswordException();
