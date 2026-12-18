@@ -34,3 +34,8 @@ build/
 # Spring Boot config (credentials)
 **/src/main/resources/application-local.properties
 
+### Environment variables (credentials) ###
+.env
+.env.*
+!.env.example
+
